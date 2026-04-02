@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Number Guessing Game</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            margin: 0;
+            background: url('https://images.unsplash.com/photo-1542751371-adc38448a05e') no-repeat center center fixed;
+            background-size: cover;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: -1;
+        }
+
+        .box {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            margin-top: 100px;
+            width: 320px;
+            margin-left: auto;
+            margin-right: auto;
+            border-radius: 10px;
+        }
+
+        input {
+            padding: 10px;
+            width: 80%;
+            margin: 10px;
+        }
+
+        button, select {
+            padding: 10px;
+            margin: 5px;
+            cursor: pointer;
+            border-radius: 5px;
+            border: none;
+        }
+
+        button {
+            background-color: #4facfe;
+            color: white;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<!-- 🌐 Language Selector -->
+<div style="margin-top:20px;">
+    <select onchange="changeLanguage(this.value)">
+        <option value="en">English</option>
+        <option value="hi">हिंदी</option>
+        <option value="mr">मराठी</option>
+    </select>
+</div>
+
+<!-- 🔐 Login Page -->
+<div id="loginPage" class="box">
+    <h2 id="loginTitle">Login</h2>
+    <input type="text" id="username" placeholder="Username"><br>
+    <input type="password" id="password" placeholder="Password"><br>
+    <button onclick="login()" id="loginBtn">Login</button>
+    <p id="loginMsg"></p>
+</div>
+
+<!-- 🏠 Home Page -->
+<div id="homePage" class="box hidden">
+    <h2 id="welcomeText">Welcome</h2>
+    <button onclick="showGame()" id="playBtn">Play Game</button>
+    <button onclick="logout()" id="logoutBtn">Logout</button>
+</div>
+
+<!-- 🎯 Game Page -->
+<div id="gamePage" class="box hidden">
+    <h2 id="gameTitle">Number Guessing Game</h2>
+    <p id="instruction">Guess a number between 1 and 100</p>
+
+    <input type="number" id="guess" placeholder="Enter guess"><br>
+    <button onclick="checkGuess()" id="submitBtn">Submit</button>
+    <button onclick="showHome()" id="backBtn">Back</button>
+
+    <p id="message"></p>
+    <p id="attempts"></p>
+</div>
+
+<script>
+let number = Math.floor(Math.random() * 100) + 1;
+let attempts = 0;
+let lang = "en";
+
+const translations = {
+    en: {
+        login: "Login",
+        username: "Username",
+        password: "Password",
+        play: "Play Game",
+        logout: "Logout",
+        welcome: "Welcome",
+        game: "Number Guessing Game",
+        instruction: "Guess a number between 1 and 100",
+        submit: "Submit",
+        back: "Back",
+        low: "Too low!",
+        high: "Too high!",
+        correct: "🎉 Correct!",
+        invalid: "Invalid login!"
+    },
+    hi: {
+        login: "लॉगिन",
+        username: "यूज़रनेम",
+        password: "पासवर्ड",
+        play: "खेल शुरू करें",
+        logout: "लॉगआउट",
+        welcome: "स्वागत है",
+        game: "नंबर गेसिंग गेम",
+        instruction: "1 से 100 के बीच संख्या का अनुमान लगाएं",
+        submit: "सबमिट",
+        back: "वापस",
+        low: "बहुत छोटा!",
+        high: "बहुत बड़ा!",
+        correct: "🎉 सही जवाब!",
+        invalid: "गलत लॉगिन!"
+    },
+    mr: {
+        login: "लॉगिन",
+        username: "वापरकर्ता नाव",
+        password: "पासवर्ड",
+        play: "खेळ सुरू करा",
+        logout: "बाहेर पडा",
+        welcome: "स्वागत आहे",
+        game: "नंबर ओळखा खेळ",
+        instruction: "1 ते 100 मधील संख्या ओळखा",
+        submit: "सबमिट",
+        back: "मागे",
+        low: "खूप लहान!",
+        high: "खूप मोठा!",
+        correct: "🎉 बरोबर!",
+        invalid: "चुकीचा लॉगिन!"
+    }
+};
+
+function changeLanguage(l) {
+    lang = l;
+    const t = translations[lang];
+
+    document.getElementById("loginTitle").innerText = t.login;
+    document.getElementById("username").placeholder = t.username;
+    document.getElementById("password").placeholder = t.password;
+    document.getElementById("loginBtn").innerText = t.login;
+
+    document.getElementById("welcomeText").innerText = t.welcome;
+    document.getElementById("playBtn").innerText = t.play;
+    document.getElementById("logoutBtn").innerText = t.logout;
+
+    document.getElementById("gameTitle").innerText = t.game;
+    document.getElementById("instruction").innerText = t.instruction;
+    document.getElementById("submitBtn").innerText = t.submit;
+    document.getElementById("backBtn").innerText = t.back;
+}
+
+function login() {
+    let user = document.getElementById("username").value;
+    let pass = document.getElementById("password").value;
+
+    if(user === "admin" && pass === "1234") {
+        document.getElementById("loginPage").classList.add("hidden");
+        document.getElementById("homePage").classList.remove("hidden");
+    } else {
+        document.getElementById("loginMsg").innerText = translations[lang].invalid;
+    }
+}
+
+function logout() {
+    document.getElementById("homePage").classList.add("hidden");
+    document.getElementById("loginPage").classList.remove("hidden");
+}
+
+function showGame() {
+    document.getElementById("homePage").classList.add("hidden");
+    document.getElementById("gamePage").classList.remove("hidden");
+}
+
+function showHome() {
+    document.getElementById("gamePage").classList.add("hidden");
+    document.getElementById("homePage").classList.remove("hidden");
+}
+
+function checkGuess() {
+    let guess = parseInt(document.getElementById("guess").value);
+    attempts++;
+
+    if (guess < number) {
+        document.getElementById("message").innerText = translations[lang].low;
+    } else if (guess > number) {
+        document.getElementById("message").innerText = translations[lang].high;
+    } else {
+        document.getElementById("message").innerText = translations[lang].correct;
+        document.getElementById("attempts").innerText = "Attempts: " + attempts;
+    }
+}
+</script>
+
+</body>
+</html>
